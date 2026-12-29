@@ -48,16 +48,16 @@ export function HeroLeftPanel({ start, copy, onDone }: Props) {
           }
         }}
       >
-        <motion.div variants={reduce ? undefined : row}>
+        <motion.div variants={reduce ? undefined : row} className="hero-title-frame">
           <h1
             id="hero-title"
-            className="font-serif text-[clamp(2.5rem,4vw,3.75rem)] leading-[1.05] text-text"
+            className="hero-title font-serif leading-[1.05] text-text"
           >
             {copy.name}
           </h1>
         </motion.div>
 
-        <motion.div variants={reduce ? undefined : row} className="hero-kicker-frame mt-6">
+        <motion.div variants={reduce ? undefined : row} className="hero-kicker-frame mt-4 sm:mt-6">
           <ul className="hero-kicker flex flex-wrap gap-x-2 gap-y-1 font-serif text-lg font-semibold leading-snug text-[rgb(var(--primary))]">
             {copy.kicker.split(" • ").map((label, index) => (
               <li key={label} className="flex items-baseline gap-2">
@@ -70,7 +70,7 @@ export function HeroLeftPanel({ start, copy, onDone }: Props) {
 
         <motion.div
           variants={reduce ? undefined : row}
-          className="mt-5 text-lg leading-relaxed text-text/90"
+          className="mt-4 text-base leading-relaxed text-text/90 sm:mt-5 sm:text-lg"
         >
           {copy.lead1}
           <br />
@@ -80,13 +80,13 @@ export function HeroLeftPanel({ start, copy, onDone }: Props) {
         <motion.div
           ref={actions}
           variants={reduce ? undefined : row}
-          className="mt-7 flex scroll-mt-[calc(var(--header-h)+0.75rem)] flex-wrap gap-x-4 gap-y-3"
+          className="hero-actions mt-5 flex scroll-mt-[calc(var(--header-h)+0.75rem)] flex-col gap-x-4 gap-y-3 sm:mt-7"
         >
           <ButtonLink variant="primary" href="#kontakt">{copy.ctaPrimary}</ButtonLink>
           <ButtonLink variant="outline" href={copy.therapyLink.href}>{copy.therapyLink.label}</ButtonLink>
         </motion.div>
 
-        <motion.div variants={reduce ? undefined : row} className="mt-10">
+        <motion.div variants={reduce ? undefined : row} className="mt-6 sm:mt-10">
           <HeroExpandableCards copy={copy} actions={actions} />
         </motion.div>
 

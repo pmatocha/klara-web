@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 type Props = {
   children: React.ReactNode;
@@ -19,22 +19,24 @@ export function Reveal({
   className,
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(ref, { amount: 0.25, once });
+  const inView = useInView(ref, { margin: "0px 0px -5% 0px", amount: "some", once });
+  const [focused, setFocused] = useState(false);
   const reduce = useReducedMotion();
 
   return (
     <motion.div
       ref={ref}
-      className={className}
+      className={`section-reveal ${className ?? ""}`}
+      onFocusCapture={() => setFocused(true)}
       initial={reduce ? { opacity: 1 } : { opacity: 0, y }}
       animate={
         reduce
-          ? { opacity: 1 }
-          : inView
+          ? { opacity: 1, y: 0 }
+          : inView || focused
           ? { opacity: 1, y: 0 }
           : { opacity: 0, y }
       }
-      transition={{ duration: 0.55, ease: "easeOut", delay }}
+      transition={{ duration: reduce || focused ? 0 : 0.55, ease: "easeOut", delay: reduce || focused ? 0 : delay }}
     >
       {children}
     </motion.div>

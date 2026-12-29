@@ -68,7 +68,7 @@ export function HeroExpandableCards({ copy, actions }: {
   useLayoutEffect(() => {
     const frame = stage.current;
     if (!frame) return;
-    const scrollAnchor = actions.current ?? frame;
+    const scrollAnchor = window.matchMedia("(min-width: 48rem)").matches ? actions.current ?? frame : frame;
 
     function settleView(getTop: () => number) {
       if (!followView.current) return;
@@ -232,8 +232,8 @@ export function HeroExpandableCards({ copy, actions }: {
   };
 
   return (
-    <motion.div ref={stage} className="relative isolate scroll-mt-[calc(var(--header-h)+0.75rem)]" style={{ height: stageHeight }}>
-      <div ref={grid} className="grid gap-4 sm:grid-cols-2 sm:gap-6" inert={active !== null}>
+    <motion.div ref={stage} className="hero-card-stage relative isolate scroll-mt-[calc(var(--header-h)+0.75rem)]" style={{ height: stageHeight }}>
+      <div ref={grid} className="hero-card-grid grid gap-4" inert={active !== null}>
         {(["topics", "location"] as const).map((side) => {
           const { title, preview, action } = cards[side];
           const hideCardText = active === side && !showDetails ? "invisible" : "";

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Reveal } from "../ui/Reveal";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from "framer-motion";
 import { cardSurface, frameMotion, movingText, SharedText, type MovingText } from "../ui/CardTransition";
+import { ExperienceHeading } from "./ExperienceHeading";
 import type { Lang } from "../../lib/i18n";
 import type { ExperienceLocalization } from "../../lib/types/ExperienceLocalization";
 
@@ -10,15 +12,19 @@ const labels = {
   cs: {
     details: ["Více o pracovní praxi", "Více o vzdělání", "Více o výcviku", "Více o kurzech"],
     back: "Zpět na přehled",
+    collapse: "Sbalit",
     previous: "Předchozí",
     next: "Další",
+    info: "Co to znamená",
     position: (current: number, total: number) => `${current} ze ${total}`,
   },
   en: {
     details: ["More about work experience", "More about education", "More about training", "More about courses"],
     back: "Back to overview",
+    collapse: "Collapse",
     previous: "Previous",
     next: "Next",
+    info: "What this means",
     position: (current: number, total: number) => `${current} of ${total}`,
   },
 };
@@ -30,6 +36,19 @@ type Card = ExperienceLocalization["cards"][keyof ExperienceLocalization["cards"
 type TextMovement = { title: MovingText; preview: MovingText };
 
 const fullFrame = "inset(0px 0px 0px 0px round 1rem)";
+const compactQuery = "(width < 48rem)";
+const experienceCard = `${cardSurface} flex flex-col items-start rounded-2xl border border-black/10 p-5`;
+
+function subscribeToCompactLayout(onChange: () => void) {
+  const breakpoint = window.matchMedia(compactQuery);
+  breakpoint.addEventListener("change", onChange);
+  return () => breakpoint.removeEventListener("change", onChange);
+}
+
+function isCompactLayout() {
+  return window.matchMedia(compactQuery).matches;
+}
+
 const frameVariants: Variants = {
   card: (clipPath: string) => ({ clipPath }),
   open: { clipPath: fullFrame },
@@ -40,12 +59,13 @@ const slideVariants: Variants = {
   leave: (direction: Direction) => ({ x: direction === 1 ? "100%" : "-100%" }),
 };
 
-function ExperienceSlide({ card, index, direction, reduce, showText }: {
+function ExperienceSlide({ card, index, direction, reduce, showText, infoLabel }: {
   card: Card;
   index: number;
   direction: Direction;
   reduce: boolean;
   showText: boolean;
+  infoLabel: string;
 }) {
   const present = useIsPresent();
   const [first, ...remaining] = card.items;
@@ -58,7 +78,7 @@ function ExperienceSlide({ card, index, direction, reduce, showText }: {
 
   return (
     <motion.div
-      className="absolute inset-0 overflow-y-auto overscroll-contain px-5 pb-5 pt-4 sm:px-7"
+      className="experience-slide absolute inset-0 overflow-y-auto overscroll-contain px-4 pb-4 pt-3 sm:px-7 sm:pb-5 sm:pt-4"
       data-experience-slide={index}
       custom={direction}
       variants={slideVariants}
@@ -71,7 +91,14 @@ function ExperienceSlide({ card, index, direction, reduce, showText }: {
       aria-label={card.title}
       tabIndex={0}
     >
-      <h3 data-detail-title className={`font-serif text-3xl ${showText ? "" : "invisible"}`}>{card.title}</h3>
+      <ExperienceHeading
+        title={card.title}
+        description={"tooltip" in card ? card.tooltip : undefined}
+        infoLabel={infoLabel}
+        visible={showText}
+        interactive={showText && present}
+        reduce={reduce}
+      />
       <ul className="mt-4 list-disc space-y-3 pl-5 text-base leading-relaxed text-text/90">
         <li className={showText ? undefined : "invisible"}>
           <span data-detail-preview className="block">{first?.title ?? card.preview}</span>
@@ -84,18 +111,11 @@ function ExperienceSlide({ card, index, direction, reduce, showText }: {
           </motion.li>
         ))}
       </ul>
-      {"tooltip" in card && (
-        <motion.p className="mt-3 text-sm leading-relaxed text-text/75" {...reveal(remaining.length)}>
-          {card.tooltip}
-        </motion.p>
-      )}
     </motion.div>
   );
 }
 
-export function Experience({ copy, lang }: { copy: ExperienceLocalization; lang: Lang }) {
-  const cards = [copy.cards.work, copy.cards.education, copy.cards.training, copy.cards.courses];
-  const text = labels[lang];
+function ExperienceDesktop({ cards, text }: { cards: Card[]; text: (typeof labels)[Lang] }) {
   const reduce = Boolean(useReducedMotion());
   const [detail, setDetail] = useState<Detail | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -146,13 +166,14 @@ export function Experience({ copy, lang }: { copy: ExperienceLocalization; lang:
         closing ? cardTitle : detailTitle,
         box,
         cardTitle.textContent ?? "",
+        { preserveLineBreaks: true },
       ),
       preview: movingText(
         closing ? detailPreview : cardPreview,
         closing ? cardPreview : detailPreview,
         box,
         closing || suffix ? fullPreview : preview,
-        suffix,
+        { suffix, preserveLineBreaks: true },
       ),
     });
   }, [detail, phase]);
@@ -184,7 +205,7 @@ export function Experience({ copy, lang }: { copy: ExperienceLocalization; lang:
 
   function collapse(index: number) {
     const card = stage.current?.querySelector(`[data-experience-card="${index}"]`) ?? null;
-    returnFocus.current = card?.querySelector("button") ?? returnFocus.current;
+    returnFocus.current = card?.querySelector("button[data-experience-open]") ?? returnFocus.current;
 
     if (reduce) {
       setDetail(null);
@@ -245,103 +266,250 @@ export function Experience({ copy, lang }: { copy: ExperienceLocalization; lang:
   }, [isOpen]);
 
   return (
-    <section id="vzdelani" className="home-section" aria-labelledby="experience-title">
-      <h2 id="experience-title" className="font-serif text-5xl text-text lg:text-6xl">
-        {copy.title}
-      </h2>
-      <div className="mt-6 h-px w-56 max-w-full bg-text/10" />
+    <div ref={stage} className="experience-stage relative mt-6 sm:mt-8">
+      <div className="isolate grid auto-rows-fr gap-4 md:grid-cols-2" inert={isOpen}>
+        {cards.map((card, index) => {
+          const hideText = detail?.index === index && phase !== "ready";
 
-      <div ref={stage} className="relative mt-8">
-        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2" inert={isOpen}>
-          {cards.map((card, index) => {
-            const hideText = detail?.index === index && phase !== "ready";
-
-            return (
-              <article
-                key={card.title}
-                data-experience-card={index}
-                className={`${cardSurface} flex flex-col items-start rounded-2xl border border-black/10 p-5`}
+          return (
+            <article
+              key={card.title}
+              data-experience-card={index}
+              className={experienceCard}
+            >
+              <ExperienceHeading
+                title={card.title}
+                description={"tooltip" in card ? card.tooltip : undefined}
+                infoLabel={text.info}
+                visible={!hideText}
+                interactive={!isOpen}
+                reduce={reduce}
+                variant="preview"
+              />
+              <span aria-hidden="true" className="mt-2 h-px w-20 shrink-0 bg-black/10" />
+              <p data-card-preview className={`mt-2 mb-4 text-sm leading-relaxed text-text/80 ${hideText ? "invisible" : ""}`}>{card.preview}</p>
+              <button
+                type="button"
+                data-experience-open
+                className="experience-action mt-auto inline-flex items-baseline gap-1 self-end scroll-mt-24 text-right"
+                onClick={(event) => open(index, event.currentTarget)}
               >
-                <h3 data-card-title className={`font-serif text-2xl leading-tight ${hideText ? "invisible" : ""}`}>{card.title}</h3>
-                <span aria-hidden="true" className="mt-2 h-px w-20 shrink-0 bg-black/10" />
-                <p data-card-preview className={`mt-2 mb-4 text-sm leading-relaxed text-text/80 ${hideText ? "invisible" : ""}`}>{card.preview}</p>
+                {text.details[index]} <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          );
+        })}
+      </div>
+
+      {detail && (
+        <div className="experience-frame-wrap pointer-events-none absolute inset-0 z-10 drop-shadow-[0_8px_14px_rgba(15,23,42,0.12)]">
+          <motion.div
+            ref={panel}
+            className={`${cardSurface} experience-frame pointer-events-auto absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-black/15`}
+            variants={frameVariants}
+            custom={cardClip}
+            initial={reduce ? false : "card"}
+            animate={phase === "closing" ? "card" : "open"}
+            transition={reduce ? { duration: 0 } : frameMotion}
+            onAnimationComplete={(variant) => {
+              if ((phase === "opening" && variant === "open") || (phase === "closing" && variant === "card")) {
+                finishMovement();
+              }
+            }}
+            onKeyDown={handlePanelKeyDown}
+          >
+            <motion.div
+              className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-7"
+              style={{ visibility: phase === "ready" ? "visible" : "hidden" }}
+              initial={false}
+              animate={{ opacity: phase === "ready" ? 1 : 0 }}
+              transition={{ duration: phase === "ready" && !reduce ? 0.14 : 0 }}
+            >
+              <button ref={back} type="button" className="experience-action" onClick={() => close()}>
+                <span aria-hidden="true">←</span> {text.back}
+              </button>
+              <span role="status" className="shrink-0 text-sm text-text/65">
+                <span className="sr-only">{cards[detail.index].title}, </span>
+                {text.position(detail.index + 1, cards.length)}
+              </span>
+            </motion.div>
+
+            <div className="experience-content relative min-h-0 overflow-hidden">
+              <AnimatePresence initial={false} custom={detail.direction}>
+                <ExperienceSlide
+                  key={detail.index}
+                  card={cards[detail.index]}
+                  index={detail.index}
+                  direction={detail.direction}
+                  reduce={reduce}
+                  showText={phase === "ready"}
+                  infoLabel={text.info}
+                />
+              </AnimatePresence>
+            </div>
+
+            <div className="flex justify-between gap-4 border-t border-black/10 px-5 py-2 sm:px-7 sm:py-3">
+              <button ref={previous} type="button" className="experience-action" onClick={() => move(-1)}>
+                <span aria-hidden="true">←</span> {text.previous}
+              </button>
+              <button ref={next} type="button" className="experience-action" onClick={() => move(1)}>
+                {text.next} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {movement && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+          <SharedText movement={movement.title} closing={phase === "closing"} />
+          <SharedText movement={movement.preview} closing={phase === "closing"} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function followCardWhileClosing(closingCard: Element, anchor: Element) {
+  const top = anchor.getBoundingClientRect().top;
+  const observer = new ResizeObserver(() => {
+    const shift = anchor.getBoundingClientRect().top - top;
+    if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: "instant" });
+  });
+
+  function stop() {
+    observer.disconnect();
+    window.clearTimeout(timeout);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchmove", stop);
+  }
+
+  const timeout = window.setTimeout(stop, 400);
+  observer.observe(closingCard);
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchmove", stop, { passive: true });
+  return stop;
+}
+
+function ExperienceAccordion({ cards, text }: { cards: Card[]; text: (typeof labels)[Lang] }) {
+  const id = useId();
+  const reduce = Boolean(useReducedMotion());
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const stopFollowing = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => stopFollowing.current?.(), []);
+
+  function toggle(index: number, button: HTMLButtonElement) {
+    stopFollowing.current?.();
+    const previous = openIndex === null ? null : list.current?.children[openIndex];
+    const next = list.current?.children[index];
+    if (previous && next && openIndex !== null && openIndex < index) {
+      stopFollowing.current = followCardWhileClosing(previous, next);
+    } else if (previous && openIndex === index) {
+      const headerBottom = document.querySelector(".home-header")?.getBoundingClientRect().bottom ?? 0;
+      if (previous.getBoundingClientRect().top < headerBottom) {
+        stopFollowing.current = followCardWhileClosing(previous, button);
+      }
+    }
+    setOpenIndex(openIndex === index ? null : index);
+  }
+
+  return (
+    <div ref={list} className="mt-6 grid gap-4 sm:mt-8">
+      {cards.map((card, index) => {
+        const [first, ...remaining] = card.items;
+        const hasDetails = Boolean(first?.meta?.trim() || remaining.length);
+        const expanded = openIndex === index;
+        const detailId = `${id}-${index}`;
+
+        return (
+          <article
+            key={card.title}
+            className={hasDetails ? `${experienceCard} cursor-pointer` : experienceCard}
+            onClick={hasDetails ? (event) => {
+              if (!(event.target instanceof Element) || event.target.closest('button, a, [role="tooltip"]')) return;
+              const button = event.currentTarget.querySelector<HTMLButtonElement>("[aria-expanded]");
+              button?.focus({ preventScroll: true });
+              button?.click();
+            } : undefined}
+            onKeyDown={expanded ? (event) => {
+              if (event.key !== "Escape") return;
+              const button = event.currentTarget.querySelector<HTMLButtonElement>("[aria-expanded]");
+              button?.focus({ preventScroll: true });
+              button?.click();
+            } : undefined}
+          >
+            <ExperienceHeading
+              title={card.title}
+              description={"tooltip" in card ? card.tooltip : undefined}
+              infoLabel={text.info}
+              visible
+              interactive
+              reduce={reduce}
+              variant="preview"
+            />
+            <span aria-hidden="true" className="mt-2 h-px w-20 shrink-0 bg-black/10" />
+            <p className="mt-2 text-sm leading-relaxed text-text/80">{first?.title ?? card.preview}</p>
+            {hasDetails && (
+              <>
+                <div
+                  id={detailId}
+                  className="experience-accordion-detail w-full"
+                  data-expanded={expanded}
+                  inert={!expanded}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    {first?.meta && <p className="mt-1 text-sm leading-relaxed text-text/65">{first.meta}</p>}
+                    {remaining.length > 0 && (
+                      <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-text/80">
+                        {remaining.map((item) => (
+                          <li key={item.title}>
+                            {item.title}
+                            {item.meta && <p className="text-text/65">{item.meta}</p>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
                 <button
                   type="button"
-                  className="experience-action mt-auto inline-flex items-baseline gap-1 self-end scroll-mt-24 text-right"
-                  onClick={(event) => open(index, event.currentTarget)}
+                  aria-expanded={expanded}
+                  aria-controls={detailId}
+                  aria-label={expanded ? `${text.collapse} – ${card.title}` : undefined}
+                  className="experience-action mt-4 inline-flex cursor-pointer items-baseline gap-1 self-end text-right"
+                  onClick={(event) => toggle(index, event.currentTarget)}
                 >
-                  {text.details[index]} <span aria-hidden="true">→</span>
+                  {expanded ? text.collapse : text.details[index]}
+                  <span aria-hidden="true">{expanded ? "↑" : "→"}</span>
                 </button>
-              </article>
-            );
-          })}
-        </div>
+              </>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
 
-        {detail && (
-          <div className="pointer-events-none absolute inset-0 z-10 drop-shadow-[0_8px_14px_rgba(15,23,42,0.12)]">
-            <motion.div
-              ref={panel}
-              className={`${cardSurface} pointer-events-auto absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-black/15`}
-              variants={frameVariants}
-              custom={cardClip}
-              initial={reduce ? false : "card"}
-              animate={phase === "closing" ? "card" : "open"}
-              transition={reduce ? { duration: 0 } : frameMotion}
-              onAnimationComplete={(variant) => {
-                if ((phase === "opening" && variant === "open") || (phase === "closing" && variant === "card")) {
-                  finishMovement();
-                }
-              }}
-              onKeyDown={handlePanelKeyDown}
-            >
-              <motion.div
-                className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-7"
-                style={{ visibility: phase === "ready" ? "visible" : "hidden" }}
-                initial={false}
-                animate={{ opacity: phase === "ready" ? 1 : 0 }}
-                transition={{ duration: phase === "ready" && !reduce ? 0.14 : 0 }}
-              >
-                <button ref={back} type="button" className="experience-action" onClick={close}>
-                  <span aria-hidden="true">←</span> {text.back}
-                </button>
-                <span role="status" className="shrink-0 text-sm text-text/65">
-                  <span className="sr-only">{cards[detail.index].title}, </span>
-                  {text.position(detail.index + 1, cards.length)}
-                </span>
-              </motion.div>
+export function Experience({ copy, lang }: { copy: ExperienceLocalization; lang: Lang }) {
+  const cards = [copy.cards.work, copy.cards.education, copy.cards.training, copy.cards.courses];
+  const text = labels[lang];
+  const compact = useSyncExternalStore(subscribeToCompactLayout, isCompactLayout, () => false);
 
-              <div className="relative min-h-0 overflow-hidden">
-                <AnimatePresence initial={false} custom={detail.direction}>
-                  <ExperienceSlide
-                    key={detail.index}
-                    card={cards[detail.index]}
-                    index={detail.index}
-                    direction={detail.direction}
-                    reduce={reduce}
-                    showText={phase === "ready"}
-                  />
-                </AnimatePresence>
-              </div>
+  return (
+    <section id="vzdelani" className="home-section" aria-labelledby="experience-title">
+      <Reveal>
+        <h2 id="experience-title" className="font-serif text-5xl text-text lg:text-6xl">
+          {copy.title}
+        </h2>
+        <div className="mt-6 h-px w-56 max-w-full bg-text/10" />
+      </Reveal>
 
-              <div className="flex justify-between gap-4 border-t border-black/10 px-5 py-3 sm:px-7">
-                <button ref={previous} type="button" className="experience-action" onClick={() => move(-1)}>
-                  <span aria-hidden="true">←</span> {text.previous}
-                </button>
-                <button ref={next} type="button" className="experience-action" onClick={() => move(1)}>
-                  {text.next} <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-
-        {movement && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-            <SharedText movement={movement.title} closing={phase === "closing"} />
-            <SharedText movement={movement.preview} closing={phase === "closing"} />
-          </div>
-        )}
-      </div>
+      <Reveal delay={0.08} y={0}>
+        {compact ? <ExperienceAccordion cards={cards} text={text} /> : <ExperienceDesktop cards={cards} text={text} />}
+      </Reveal>
     </section>
   );
 }

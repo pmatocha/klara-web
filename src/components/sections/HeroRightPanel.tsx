@@ -35,7 +35,7 @@ export function HeroRightPanel({ src, alt, onDone }: Props) {
               alt={alt}
               fill
               priority
-              sizes="(min-width: 70rem) 50vw, 1px"
+              sizes="(70rem <= width < 90rem) and (orientation: landscape) and (pointer: coarse) min(52vw, 90dvh, 42rem), (min-width: 70rem) or ((min-width: 56rem) and (orientation: landscape)) min(max(46vw, 18vw + 312px), 90dvh, 42rem), 1px"
               className="select-none object-contain object-bottom [filter:drop-shadow(0_18px_30px_rgba(0,0,0,0.14))] [transform:translateZ(0)]"
             />
           </motion.div>
