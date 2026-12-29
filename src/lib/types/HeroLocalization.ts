@@ -4,20 +4,16 @@ export type HeroLocalization = {
   lead1: string;
   lead2: string;
   ctaPrimary: string;
-  ctaSecondary: string;
-
+  therapyLink: { href: string; label: string };
   card1Title: string;
-  card1Text: string;
-
+  card1Topics: string[];
+  card1Action: string;
   card2Title: string;
-  card2Text: string;
-
+  card2Preview: string;
+  card2Action: string;
   photoAlt: string;
-
-  headerName: string;
   whereAddress: string;
-    moreLabel: string;
-
-    aboutBody: string,
-aboutTitle: string
+  cardsBack: string;
+  mapLabel: string;
+  mapLoading: string;
 };

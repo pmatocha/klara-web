@@ -1,6 +1,5 @@
 export type ExperienceLocalization = {
   title: string;
-  moreLabel: string;
 
   cards: {
     work: {

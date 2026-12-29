@@ -1,29 +1,26 @@
-// src/lib/types/ContactLocalization.ts
 export type ContactLocalization = {
-  title: string;        // "Kontakt"
-  subtitle: string;     // "Napište mi"
-
+  title: string;
+  subtitle: string;
+  intro: string;
   form: {
-    placeholder: string;
-    send: string;       // "Odeslat"
-    clear: string;      // "Vymazat"
-    sending: string;    // "Odesílám…"
-    sent: string;       // "Odesláno"
+    email: string;
+    phone: string;
+    message: string;
+    send: string;
+    previewNotice: string;
   };
-
   cards: {
     office: {
-      title: string;          // "Ordinace"
-      preview: string;        // "Foto"
-      imageSrc: string;       // např. "/ordinace.jpg"
-      imageAlt: string;       // alt
+      title: string;
+      description: string;
+      photoLabel: string;
+      imageSrc: string;
+      imageAlt: string;
     };
     address: {
-      title: string;          // "Adresa"
-      address: string;        // "Revoluční…"
-      mapTitle: string;       // "Mapa"
+      title: string;
+      text: string;
+      mapTitle: string;
     };
   };
-
-  moreLabel: string; // "Více/More"
 };

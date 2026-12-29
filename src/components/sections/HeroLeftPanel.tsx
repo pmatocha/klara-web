@@ -28,15 +28,16 @@ const row: Variants = {
 export function HeroLeftPanel({ start, copy, onDone }: Props) {
   const reduce = useReducedMotion();
   const didCall = useRef(false);
+  const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!start) didCall.current = false;
   }, [start]);
 
   return (
-    <div className="flex items-center pt-8 px-10 py-14 lg:px-20">
+    <div className="flex items-center">
       <motion.div
-        className="max-w-[640px]"
+        className="w-full"
         variants={reduce ? undefined : container}
         initial={reduce ? false : "hidden"}
         animate={reduce ? false : start ? "show" : "hidden"}
@@ -50,40 +51,43 @@ export function HeroLeftPanel({ start, copy, onDone }: Props) {
         <motion.div variants={reduce ? undefined : row}>
           <h1
             id="hero-title"
-            className="font-serif text-[52px] leading-[1.05] text-text lg:text-[56px] lg:whitespace-nowrap"
+            className="font-serif text-[clamp(2.5rem,4vw,3.75rem)] leading-[1.05] text-text"
           >
             {copy.name}
           </h1>
         </motion.div>
 
-        <motion.div variants={reduce ? undefined : row} className="mt-6">
-          <div className="text-sm text-text/80">{copy.kicker}</div>
-          <div className="mt-3 h-px w-56 bg-text/10" />
+        <motion.div variants={reduce ? undefined : row} className="hero-kicker-frame mt-6">
+          <ul className="hero-kicker flex flex-wrap gap-x-2 gap-y-1 font-serif text-lg font-semibold leading-snug text-[rgb(var(--primary))]">
+            {copy.kicker.split(" • ").map((label, index) => (
+              <li key={label} className="flex items-baseline gap-2">
+                {index > 0 && <span aria-hidden="true">•</span>}
+                {label}
+              </li>
+            ))}
+          </ul>
         </motion.div>
 
         <motion.div
           variants={reduce ? undefined : row}
-          className="mt-8 text-lg leading-relaxed text-text/90"
+          className="mt-5 text-lg leading-relaxed text-text/90"
         >
           {copy.lead1}
           <br />
           {copy.lead2}
         </motion.div>
 
-        <motion.div variants={reduce ? undefined : row} className="mt-10 flex gap-4">
-          <ButtonLink variant="primary" href="#rezervace">{copy.ctaPrimary}</ButtonLink>
-          <ButtonLink variant="secondary" href="#kontakt">{copy.ctaSecondary}</ButtonLink>
+        <motion.div
+          ref={actions}
+          variants={reduce ? undefined : row}
+          className="mt-7 flex scroll-mt-[calc(var(--header-h)+0.75rem)] flex-wrap gap-x-4 gap-y-3"
+        >
+          <ButtonLink variant="primary" href="#kontakt">{copy.ctaPrimary}</ButtonLink>
+          <ButtonLink variant="outline" href={copy.therapyLink.href}>{copy.therapyLink.label}</ButtonLink>
         </motion.div>
 
-       <motion.div variants={reduce ? undefined : row} className="mt-10">
-            <HeroExpandableCards
-               rightText={copy.card2Text} 
-                leftTitle={copy.card1Title}
-                rightTitle={copy.card2Title}
-                rightAddress={copy.whereAddress}
-                moreLabel={copy.moreLabel}   // nebo t("common.more")
-                cardHeight={160}
-            />
+        <motion.div variants={reduce ? undefined : row} className="mt-10">
+          <HeroExpandableCards copy={copy} actions={actions} />
         </motion.div>
 
       </motion.div>

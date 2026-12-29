@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import { therapySectionId } from "./constants";
 
 type T = (key: string) => string;
 
@@ -6,9 +6,9 @@ export function buildHomeNav(t: T) {
   return [
     { href: "#o-mne", label: t("nav.about") },
     { href: "#sluzby", label: t("nav.services") },
+    { href: `#${therapySectionId}`, label: t("therapy.title") },
     { href: "#vzdelani", label: t("nav.experience") },
     { href: "#kontakt", label: t("nav.contact") },
-    { href: "#rezervace", label: t("nav.booking") },
   ];
 }
 
@@ -17,20 +17,35 @@ export function buildLocalization(t: T) {
         name: t("header.name"),
     };
 
+  const therapy = {
+    title: t("therapy.title"),
+    intro: t("therapy.intro"),
+    steps: ["contact", "appointment", "firstMeeting", "continuedWork"].map((step) => ({
+      title: t(`therapy.steps.${step}.title`),
+      body: t(`therapy.steps.${step}.body`),
+    })),
+  };
+
   const hero = {
     name: t("hero.name"),
     kicker: t("hero.kicker"),
     lead1: t("hero.lead1"),
     lead2: t("hero.lead2"),
     ctaPrimary: t("hero.ctaPrimary"),
-    ctaSecondary: t("hero.ctaSecondary"),
+    therapyLink: { href: `#${therapySectionId}`, label: therapy.title },
     card1Title: t("hero.card1.title"),
-    card1Text: t("hero.card1.text"),
+    card1Topics: ["anxiety", "stress", "depression", "emotions", "existential", "intimacy", "panic", "eating", "psychosomatics", "breakup", "growth", "confidence", "burnout", "relationships", "health"].map((topic) =>
+      t(`hero.card1.topics.${topic}`)
+    ),
+    card1Action: t("hero.card1.action"),
     card2Title: t("hero.card2.title"),
-    card2Text: t("hero.card2.text"),
+    card2Preview: t("hero.card2.preview"),
+    card2Action: t("hero.card2.action"),
     photoAlt: t("hero.photoAlt"),
     whereAddress: t("hero.whereAddress"),
-    moreLabel: t("hero.moreLabel"),
+    cardsBack: t("hero.cardsBack"),
+    mapLabel: t("contact.cards.address.mapTitle"),
+    mapLoading: t("hero.mapLoading"),
     };
     
     const about = {
@@ -67,7 +82,6 @@ export function buildLocalization(t: T) {
     
     const experience = {
   title: t("experience.title"),
-  moreLabel: t("hero.moreLabel"),
   cards: {
     work: {
       title: t("experience.cards.work.title"),
@@ -100,31 +114,32 @@ export function buildLocalization(t: T) {
   },
 };
 
-const contact = {
-  title: t("contact.title"),
-  subtitle: t("contact.subtitle"),
-  form: {
-    placeholder: t("contact.form.placeholder"),
-    send: t("contact.form.send"),
-    clear: t("contact.form.clear"),
-    sending: t("contact.form.sending"),
-    sent: t("contact.form.sent"),
-  },
-  cards: {
-    office: {
-      title: t("contact.cards.office.title"),
-      preview: t("contact.cards.office.preview"),
-      imageSrc: "/ordinace.jpeg",
-      imageAlt: t("contact.cards.office.imageAlt"),
+  const contact = {
+    title: t("contact.title"),
+    subtitle: t("contact.subtitle"),
+    intro: t("contact.intro"),
+    form: {
+      email: t("contact.form.email"),
+      phone: t("contact.form.phone"),
+      message: t("contact.form.message"),
+      send: t("contact.form.send"),
+      previewNotice: t("contact.form.previewNotice"),
     },
-    address: {
-      title: t("contact.cards.address.title"),
-      address: t("contact.cards.address.address"),
-      mapTitle: t("contact.cards.address.mapTitle"),
+    cards: {
+      office: {
+        title: t("contact.cards.office.title"),
+        description: t("contact.cards.office.description"),
+        photoLabel: t("contact.cards.office.photoLabel"),
+        imageSrc: "/ordinace.jpeg",
+        imageAlt: t("contact.cards.office.imageAlt"),
+      },
+      address: {
+        title: t("contact.cards.address.title"),
+        text: t("contact.cards.address.text"),
+        mapTitle: t("contact.cards.address.mapTitle"),
+      },
     },
-  },
-  moreLabel: t("hero.moreLabel"),
-    };
-    
-  return { header, hero, about, services, experience, contact };
+  };
+
+  return { header, hero, about, services, therapy, experience, contact };
 }

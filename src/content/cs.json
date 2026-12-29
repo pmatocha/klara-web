@@ -3,33 +3,73 @@
         "about": "O mně",
         "services": "Služby",
         "experience": "Zkušenosti",
-        "contact": "Kontakt",
-        "booking": "Rezervace"
+        "contact": "Kontakt"
     },
     "header": {
         "name": "Mgr. Klára Milfaitová"
     },
     "hero": {
+        "cardsBack": "Zpět na úvod",
+        "mapLoading": "Načítám mapu…",
         "kicker": "Psycholožka • Individuální terapie • Terapie dospívajících",
         "name": "Mgr. Klára Milfaitová",
         "lead1": "Bezpečný prostor pro práci s úzkostí, stresem a depresí.",
         "lead2": "Osobně v Praze i online.",
-        "ctaPrimary": "Rezervovat termín",
-        "ctaSecondary": "Napsat zprávu",
+        "ctaPrimary": "Domluvit první setkání",
         "moreLabel": "více",
         "whereAddress": "Revoluční, 110 00 Praha 1-Staré Město, Česko",
         "card1": {
             "title": "Pomáhám s",
-            "text": "Úzkost • Stres • Deprese"
+            "topics": {
+                "anxiety": "Úzkosti",
+                "stress": "Stres",
+                "depression": "Deprese",
+                "emotions": "Emoční problémy, vztek",
+                "existential": "Existenciální problémy",
+                "intimacy": "Intimita a sexualita",
+                "panic": "Panické ataky",
+                "eating": "Poruchy příjmu potravy",
+                "psychosomatics": "Psychosomatika",
+                "breakup": "Rozchod",
+                "growth": "Seberozvoj",
+                "confidence": "Sebevědomí",
+                "burnout": "Syndrom vyhoření",
+                "relationships": "Vztahy",
+                "health": "Zdravotní problémy"
+            },
+            "action": "Zobrazit témata"
         },
         "card2": {
             "title": "Kde",
-            "text": "Osobně i online"
+            "preview": "Praha 1 · online",
+            "action": "Kde se setkáme"
+        }
+    },
+    "therapy": {
+        "title": "Jak terapie probíhá",
+        "intro": "Od první zprávy přes domluvu termínu až po případnou další spolupráci.",
+        "steps": {
+            "contact": {
+                "title": "První kontakt",
+                "body": "Pokud máte zájem o první setkání, napište mi přes kontaktní formulář."
+            },
+            "appointment": {
+                "title": "Domluva termínu",
+                "body": "Ozvu se Vám a společně najdeme vhodný termín."
+            },
+            "firstMeeting": {
+                "title": "První setkání",
+                "body": "Setkání může proběhnout osobně v Praze nebo online."
+            },
+            "continuedWork": {
+                "title": "Případná další spolupráce",
+                "body": "Nabízím dlouhodobou terapii, která dává prostor hlubšímu sebepoznání, a krátkodobější poradenství zaměřené na orientaci v aktuální situaci."
+            }
         }
     },
     "about": {
         "title": "O mně",
-        "body": "Jsem psycholožka a frekventantka výcviku v psychoanalytické psychoterapii.  V rámci své práce pomáhám klientům s náročnými životními situacemi, opakujícími se vzorci chování, ale i každodenními starostmi. Nejsem expertem Vašeho příběhu, ale mohu být průvodcem, který Vám pomůže najít směr. Nabízím primárně dlouhodobou terapii, která umožňuje hlubší sebepoznání, rozvoj a náhled na vlastní prožívání. Rovněž poskytuji krátkodobější poradenství určené spíše pro orientaci v aktuální situaci a nalezení řešení. Být slyšen může častokrát pomoci najít odpovědi na otázky, které si nedokážeme zatím sami zodpovědět. "
+        "body": "Jsem psycholožka a frekventantka výcviku v psychoanalytické psychoterapii.  V rámci své práce pomáhám klientům s náročnými životními situacemi, opakujícími se vzorci chování, ale i každodenními starostmi. Nejsem expertem Vašeho příběhu, ale mohu být průvodcem, který Vám pomůže najít směr.\n\nNabízím primárně dlouhodobou terapii, která umožňuje hlubší sebepoznání, rozvoj a náhled na vlastní prožívání. Rovněž poskytuji krátkodobější poradenství určené spíše pro orientaci v aktuální situaci a nalezení řešení.\n\nBýt slyšen může častokrát pomoci najít odpovědi na otázky, které si nedokážeme zatím sami zodpovědět. "
     },
     "services": {
         "title": "Služby",
@@ -113,25 +153,26 @@
     },
     "contact": {
         "title": "Kontakt",
-        "subtitle": "Napište mi",
+        "subtitle": "Domluvme si první setkání",
+        "intro": "Napište mi a ozvu se Vám, abychom společně našli vhodný termín.",
         "form": {
-            "placeholder": "Vaše zpráva…",
-            "send": "Odeslat",
-            "clear": "Vymazat",
-            "sending": "Odesílám…",
-            "sent": "Odesláno"
+            "email": "E-mail",
+            "phone": "Telefon (nepovinné)",
+            "message": "Zpráva",
+            "send": "Odeslat zprávu",
+            "previewNotice": "Odesílání zatím není připojené."
         },
         "cards": {
             "office": {
                 "title": "Ordinace",
-                "preview": "Foto",
-                "imageSrc": "/ordinace.jpg",
+                "description": "Nahlédněte do prostoru před první návštěvou.",
+                "photoLabel": "Zobrazit fotografie",
                 "imageAlt": "Ordinace"
             },
             "address": {
                 "title": "Adresa",
-                "address": "Revoluční, 110 00 Praha 1-Staré Město, Česko",
-                "mapTitle": "Mapa"
+                "text": "Revoluční, 110 00 Praha 1 – Staré\u00a0Město, Česko",
+                "mapTitle": "Otevřít mapu"
             }
         }
     }

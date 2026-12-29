@@ -1,206 +1,97 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Reveal } from "../ui/Reveal";
-import { ExpandableCards2Up } from "../ui/ExpandableCards2Up";
-import type { ContactLocalization } from "@/src/lib/types/ContactLocalization";
-import { Button } from "../ui/Button"; 
+import type { ContactLocalization } from "../../lib/types/ContactLocalization";
+import { Button } from "../ui/Button";
 
-type Status = "idle" | "sending" | "sent";
+const fieldClass = "w-full rounded-lg border border-black/15 bg-white/70 px-4 py-2 text-base placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-[rgb(var(--primary))]";
+const contactCardClass = "flex items-center gap-2.5 rounded-xl border border-black/10 bg-white/60 px-3 py-4";
+const contactCardContentClass = "contact-card-copy relative flex min-w-0 flex-1 flex-col items-start self-stretch ps-3";
+const contactLinkClass = "mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-[rgb(var(--primary))] underline underline-offset-4";
 
 export function Contact({ copy }: { copy: ContactLocalization }) {
-  const reduce = useReducedMotion();
-  const [text, setText] = useState("");
-  const [status, setStatus] = useState<Status>("idle");
-
-  const mapSrc = useMemo(() => {
-    const q = encodeURIComponent(copy.cards.address.address);
-    return `https://www.google.com/maps?q=${q}&output=embed`;
-  }, [copy.cards.address.address]);
-
-  const onSend = async () => {
-    if (!text.trim()) return;
-
-    console.log("[CONTACT MESSAGE]", text);
-
-    setStatus("sending");
-    await new Promise((r) => setTimeout(r, 900));
-    setStatus("sent");
-    await new Promise((r) => setTimeout(r, 1200));
-    setStatus("idle");
-      
-    setText("")
-  };
-
-  const onClear = () => {
-    setText("");
-    setStatus("idle");
-  };
+  const [showPreviewNotice, setShowPreviewNotice] = useState(false);
+  const { address, office } = copy.cards;
+  const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(address.text.replace(/\u00a0/g, " "))}`;
 
   return (
-    <section
-      id="kontakt"
-      className="min-h-[calc(100dvh-var(--header-h)-var(--header-h))] scroll-mt-[calc(var(--header-h)+16px)]"
-    >
-      {/* ✅ wrapper úplně stejně jako Experience */}
-      <div className="flex items-center pt-8 px-10 py-14 pb-10 lg:px-20">
-        {/* ✅ stejné šířky jako ostatní */}
-        <div className="w-full max-w-[640px]">
-          <Reveal>
-            <h2 className="mt-3 w-full font-serif text-5xl text-text lg:w-[532px] lg:text-6xl lg:whitespace-nowrap">
-              {copy.title}
-            </h2>
-          </Reveal>
+    <section id="kontakt" className="home-section home-contact">
+      <h2 className="font-serif text-5xl text-text lg:text-6xl">{copy.title}</h2>
+      <h3 id="contact-form-heading" className="mt-3 font-serif text-2xl text-[rgb(var(--primary))] sm:text-3xl">
+        {copy.subtitle}
+      </h3>
+      <p className="mt-2 text-base leading-relaxed">{copy.intro}</p>
 
-          <Reveal delay={0.05}>
-            <div className="mt-6 h-px w-56 bg-text/10" />
-          </Reveal>
+      <form
+        className="mt-4"
+        aria-labelledby="contact-form-heading"
+        method="post"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setShowPreviewNotice(true);
+        }}
+      >
+        <div className="grid gap-2.5">
+          <label>
+            <span className="sr-only">{copy.form.email}</span>
+            <input name="email" type="email" autoComplete="email" placeholder={copy.form.email} required className={fieldClass} />
+          </label>
+          <label>
+            <span className="sr-only">{copy.form.phone}</span>
+            <input name="phone" type="tel" autoComplete="tel" placeholder={copy.form.phone} className={fieldClass} />
+          </label>
+          <label>
+            <span className="sr-only">{copy.form.message}</span>
+            <textarea name="message" rows={3} placeholder={copy.form.message} required className={`${fieldClass} block resize-y`} />
+          </label>
+        </div>
 
-          <Reveal delay={0.12}>
-            <div className="mt-6 text-lg font-semibold text-text">
-              {copy.subtitle}
-            </div>
-          </Reveal>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button type="submit" variant="primary">{copy.form.send}</Button>
+          <p role="status" className={showPreviewNotice ? "text-sm" : "sr-only"}>
+            {showPreviewNotice ? copy.form.previewNotice : ""}
+          </p>
+        </div>
+      </form>
 
-          {/* FORM */}
-          <Reveal delay={0.18}>
-            <div className="mt-4">
-              <label className="sr-only">{copy.subtitle}</label>
+      <div className="mt-5 grid auto-rows-fr gap-3 sm:grid-cols-2">
+        <div className={contactCardClass}>
+          <div className="grid w-6 shrink-0 place-items-center" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="rgb(var(--primary))"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 9c0 4.7-5.3 10.1-7 12-1.7-1.9-7-7.3-7-12a7 7 0 1 1 14 0Z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+          </div>
+          <div className={contactCardContentClass}>
+            <h3 className="font-serif text-xl">{address.title}</h3>
+            <p className="mt-1 text-sm leading-snug text-pretty">{address.text}</p>
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={contactLinkClass}>
+              {address.mapTitle} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
 
-              {/* ✅ vizuálně sjednoceno na 532px na lg (ať sekce nepůsobí “jinak široká”) */}
-              <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={copy.form.placeholder}
-                rows={7}
-                className={[
-                  "w-full lg:w-[532px]",
-                  "rounded-xl border border-black/10 bg-white/70 px-5 py-4",
-                  "text-sm text-text placeholder:text-text/40",
-                  "shadow-[0_12px_30px_rgba(0,0,0,0.06)] backdrop-blur-sm",
-                  "focus:outline-none focus:ring-2 focus:ring-[rgb(var(--primary))] focus:border-transparent",
-                ].join(" ")}
-              />
-
-           <div className="mt-4 flex items-center gap-3">
-  <Button
-    variant="primary"
-    type="button"
-    onClick={onSend}
-    disabled={status === "sending"}
-    className="relative px-5 py-3" // zachováme menší padding jako doteď
-  >
-    <span className={status === "idle" ? "opacity-100" : "opacity-0"}>
-        {copy.form.send}
-    </span>
-
-    <AnimatePresence>
-      {status === "sending" && (
-        <motion.span
-        key="sending"
-        className="absolute inset-0 flex items-center justify-center gap-2"
-        initial={reduce ? undefined : { opacity: 0 }}
-        animate={reduce ? undefined : { opacity: 1 }}
-        exit={reduce ? undefined : { opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        >
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-white" />
-          {copy.form.sending}
-        </motion.span>
-      )}
-
-      {status === "sent" && (
-        <motion.span
-        key="sent"
-        className="absolute inset-0 flex items-center justify-center"
-        initial={reduce ? undefined : { opacity: 0, y: 4 }}
-        animate={reduce ? undefined : { opacity: 1, y: 0 }}
-        exit={reduce ? undefined : { opacity: 0, y: 4 }}
-        transition={{ duration: 0.2 }}
-        >
-          {copy.form.sent}
-        </motion.span>
-      )}
-    </AnimatePresence>
-  </Button>
-
-  <Button
-    variant="secondary"
-    type="button"
-    onClick={onClear}
-    className="px-5 py-3"
-  >
-    {copy.form.clear}
-  </Button>
-</div>
-
-            </div>
-          </Reveal>
-
-          {/* CARDS */}
-          <Reveal delay={0.24}>
-            <div className="mt-10 lg:w-[532px]">
-              <ExpandableCards2Up
-                moreLabel={copy.moreLabel}
-                cardHeight={160}
-                cardExpandedHeight={380}
-                left={{
-                  collapsed: {
-                    title: copy.cards.office.title,
-                    body: copy.cards.office.preview,
-                  },
-                  expanded: {
-                    title: copy.cards.office.title,
-                    body: (
-                      <div className="mt-1">
-                        <div className="mt-4 overflow-hidden rounded-lg border border-black/10 bg-white">
-                          <div className="relative h-[220px] w-full">
-                            <Image
-                              src={copy.cards.office.imageSrc}
-                              alt={copy.cards.office.imageAlt}
-                              fill
-                              sizes="(min-width: 1024px) 532px, 100vw"
-                              className="object-cover"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ),
-                  },
-                }}
-                right={{
-                  collapsed: {
-                    title: copy.cards.address.title,
-                    body: copy.cards.address.address,
-                  },
-                  expanded: {
-                    title: copy.cards.address.title,
-                    body: (
-                      <div className="mt-1">
-                        <div className="mt-4 text-sm text-text/85">
-                          {copy.cards.address.address}
-                        </div>
-
-                        <div className="mt-4 overflow-hidden rounded-lg border border-black/10 bg-white">
-                          <div className="relative h-[220px] w-full">
-                            <iframe
-                              title={copy.cards.address.mapTitle}
-                              src={mapSrc}
-                              className="h-full w-full"
-                              loading="lazy"
-                              referrerPolicy="no-referrer-when-downgrade"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ),
-                  },
-                }}
-              />
-            </div>
-          </Reveal>
+        <div className={contactCardClass}>
+          <div className="relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-lg sm:w-24">
+            <Image src={office.imageSrc} alt={office.imageAlt} fill sizes="(min-width: 40rem) 96px, 80px" className="object-cover" />
+          </div>
+          <div className={contactCardContentClass}>
+            <h3 className="font-serif text-xl">{office.title}</h3>
+            <p className="mt-1 text-sm leading-snug">{office.description}</p>
+            <a href={office.imageSrc} target="_blank" rel="noopener noreferrer" className={contactLinkClass}>
+              {office.photoLabel} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

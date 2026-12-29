@@ -24,3 +24,196 @@ body {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -6px, 0); }
 }
+
+.home-layout,
+.home-header-inner {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 68rem);
+  margin-inline: auto;
+}
+
+.home-section {
+  padding-block: clamp(2.75rem, 5vw, 5rem);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.home-section + .home-section {
+  border-top: 1px solid rgb(var(--text) / 0.1);
+}
+
+.home-therapy {
+  padding-block-start: clamp(1.75rem, 4dvh, 2.5rem);
+  scroll-margin-top: calc(var(--header-h) + 0.375rem);
+}
+
+@media (min-width: 48rem) and (max-height: 44rem) {
+  .home-therapy h2 { font-size: 3rem; }
+  .home-therapy > p { margin-block-start: 1rem; }
+  .home-therapy li:not(:last-child) { margin-block-end: 0.75rem; }
+  .home-therapy li h3 { font-size: 1.375rem; }
+  .home-therapy li p { line-height: 1.45; }
+  .home-therapy > a { margin-block-start: 1rem; }
+}
+
+.home-contact {
+  min-height: calc(100dvh - var(--header-h) - 0.375rem);
+  padding-block: clamp(1.5rem, 3.5dvh, 2rem) clamp(1.5rem, 4dvh, 2.5rem);
+  scroll-margin-top: calc(var(--header-h) + 0.375rem);
+}
+
+.contact-card-copy::before {
+  position: absolute;
+  inset-block: 0.875rem;
+  inset-inline-start: 0;
+  width: 1px;
+  background: rgb(var(--text) / 0.15);
+  content: "";
+}
+
+.home-intro {
+  display: grid;
+  align-items: center;
+  min-height: min(42rem, calc(100dvh - var(--header-h)));
+}
+
+.hero-kicker-frame {
+  container-type: inline-size;
+}
+
+@media (min-width: 48rem) {
+  .hero-kicker {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: clamp(0.875rem, 3cqi, 1.125rem);
+  }
+}
+
+.home-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--header-h);
+  background: rgb(var(--hero));
+  color: rgb(var(--text));
+  transition: height 180ms ease, background-color 180ms ease;
+}
+
+.home-header[data-scrolled="true"] {
+  height: calc(var(--header-h) - 0.625rem);
+  border-bottom: 1px solid rgb(var(--text) / 0.12);
+  background: rgb(var(--hero) / 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.home-header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: 100%;
+  align-items: center;
+  gap: 1rem;
+}
+
+.home-header-name {
+  justify-self: start;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.home-header-name[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (min-width: 48rem) {
+  .home-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+.home-header nav {
+  font-size: 0.875rem;
+}
+
+.home-header nav a[aria-current="location"] {
+  color: rgb(var(--primary));
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5rem;
+}
+
+.home-header a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.home-portrait {
+  display: none;
+  pointer-events: none;
+}
+
+.experience-action {
+  min-height: 2rem;
+  color: rgb(var(--primary));
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.experience-action:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.experience-action:disabled {
+  opacity: 0.45;
+}
+
+.experience-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0.25rem;
+  border-radius: 0.125rem;
+}
+
+@media (min-width: 70rem) and (min-height: 34rem) {
+  .home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+
+  .home-copy > .home-section + .home-section {
+    margin-inline-end: clamp(-3rem, -3.4vw, -2rem);
+  }
+
+  .home-about-copy {
+    margin-inline-end: -0.75rem;
+  }
+
+  .home-portrait {
+    display: block;
+    position: relative;
+  }
+
+  .home-portrait-sticky {
+    position: sticky;
+    top: var(--header-h);
+    display: flex;
+    height: calc(100dvh - var(--header-h));
+    align-items: end;
+    justify-content: center;
+  }
+
+  .home-portrait-image {
+    position: relative;
+    flex: none;
+    width: min(46vw, 90dvh, 42rem);
+    aspect-ratio: 1;
+    transform-origin: bottom center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .home-header, .home-header-name { transition: none; }
+  .home-copy > .home-section + .home-section,
+  .home-about-copy { margin-inline-end: 0; }
+}

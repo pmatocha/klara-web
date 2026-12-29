@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { HomeShell } from "../components/layout/HomeShell";
 
 export default function Home() {
-  redirect("/cs");
+  return <HomeShell lang="cs" />;
 }
