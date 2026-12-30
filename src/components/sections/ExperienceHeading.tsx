@@ -76,7 +76,7 @@ export function ExperienceHeading({ title, description, infoLabel, visible, inte
         <button
           ref={trigger}
           type="button"
-          className={`inline-flex size-7 shrink-0 cursor-help items-center justify-center rounded-full text-[rgb(var(--primary))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--primary))] ${interactive ? "" : "invisible"}`}
+          className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[rgb(var(--primary))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--primary))] ${interactive ? "" : "invisible"}`}
           aria-label={infoLabel}
           aria-describedby={showTooltip ? tooltipId : undefined}
           tabIndex={interactive ? 0 : -1}
